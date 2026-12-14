@@ -31,7 +31,9 @@
     /* ===== CUSTOM PROPERTIES =====
        >>> EDIT COLORS & FONTS
        Change a value here and it updates everywhere on the page at once.
-       --accent (#8000FF) is the violet used for buttons, glows and large elements. */
+       --accent (#8000FF) is the violet used for buttons, glows and large elements.
+       These are the DARK colors (the default). Visitors whose device is set to
+       light mode get the colors in the LIGHT MODE block at the end of this <style>. */
     :root {
       color-scheme: dark;
       /* Backgrounds */
@@ -55,7 +57,8 @@
       --accent-hover: #9B4DFF;  /* play button on hover */
       --accent-line: rgba(128, 0, 255, 0.35);      /* border of the big panels */
       --accent-line-soft: rgba(128, 0, 255, 0.25); /* border of the tinted cards */
-      --accent-tint: rgba(128, 0, 255, 0.14);      /* tint of the tinted cards, closed FAQ icons */
+      --accent-tint: rgba(128, 0, 255, 0.14);      /* tint of the tinted cards */
+      --accent-icon: rgba(128, 0, 255, 0.14);      /* circle behind the closed FAQ icons */
       --accent-chip: rgba(128, 0, 255, 0.18);      /* circle behind the ticks */
       --glow-hero: rgba(128, 0, 255, 0.30);
       --glow-contact: rgba(128, 0, 255, 0.28);
@@ -301,7 +304,7 @@
     .play-big {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
       width: 84px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
-      background: var(--accent); box-shadow: var(--shadow-play); transition: background 0.2s;
+      background: var(--accent); color: #fff; box-shadow: var(--shadow-play); transition: background 0.2s;
     }
     .play-big svg { width: 24px; height: 24px; margin-left: 3px; }
     .video-facade:hover .play-big { background: var(--accent-hover); }
@@ -447,7 +450,7 @@
     }
     .faq-q:hover, .faq-q[aria-expanded="true"] { color: var(--text); }
     /* Plus sign that turns into a minus when the question is open. */
-    .faq-icon { position: relative; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: var(--accent-tint); color: var(--accent-link); transition: background 0.2s, color 0.2s; }
+    .faq-icon { position: relative; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: var(--accent-icon); color: var(--accent-link); transition: background 0.2s, color 0.2s; }
     .faq-icon::before, .faq-icon::after { content: ''; position: absolute; top: 50%; left: 50%; width: 11px; height: 1.6px; margin: -0.8px 0 0 -5.5px; background: currentColor; }
     .faq-icon::after { transform: rotate(90deg); transition: transform 0.2s; }
     .faq-q[aria-expanded="true"] .faq-icon { background: var(--accent); color: #fff; }
@@ -589,6 +592,64 @@
       .clip { padding: 0 6px; font-size: 0.6875rem; }
       .tl-mark { font-size: 0.7188rem; }
     }
+
+    /* ===== LIGHT MODE =====
+       >>> EDIT LIGHT COLORS
+       Follows the visitor's device setting. Only colors change here: same names as
+       in :root at the top, light values. Anything not listed (like --accent) is the
+       same in both modes. */
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        /* Backgrounds */
+        --bg: #FFFFFF;
+        --surface: #F6F5F9;
+        --card: #FFFFFF;
+        --card-2: #FFFFFF;
+        --nav-bg: rgba(255, 255, 255, 0.78);
+        --nav-bg-scrolled: rgba(255, 255, 255, 0.92);
+        /* Text */
+        --text: #111114;
+        --text-quote: #2C2C33;
+        --text-soft: #2C2C33;
+        --text-muted: #5F5F6B;
+        --text-dim: #6E6E78;
+        /* Violet: darker than in dark mode, so it stays readable on white */
+        --accent-text: #6B00D6;
+        --accent-bright: #7A1FE0;
+        --accent-link: #6B00D6;
+        --accent-hover: #6B00D6;
+        --accent-icon: rgba(128, 0, 255, 0.10);
+        --num-from: #9B4DFF;
+        --num-to: #7A1FE0;
+        /* Lines */
+        --border: rgba(15, 15, 20, 0.10);
+        --border-strong: rgba(15, 15, 20, 0.16);
+        /* Shadows */
+        --shadow-nav: 0 16px 40px -20px rgba(15, 15, 20, 0.22);
+        /* Form messages */
+        --ok: #0B6B3A;    --ok-bg: rgba(11, 107, 58, 0.06);    --ok-line: rgba(11, 107, 58, 0.35);
+        --error: #B42318; --error-bg: rgba(180, 35, 24, 0.06); --error-line: rgba(180, 35, 24, 0.35);
+        /* Hero timeline slider (the violet clips keep their colors) */
+        --tl-shadow: 0 40px 80px -20px rgba(128, 0, 255, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.03);
+        --tl-dot: #E3E3E8;
+        --tl-tab: rgba(15, 15, 20, 0.08);
+        --tl-line: #111114;
+        --tl-rough-broll: #E3E3E8; --tl-rough-host: #D6D6DD; --tl-rough-voice: #DADAE0; --tl-rough-music: #ECECF1;
+        --tl-rough-text: #3A3A42;
+      }
+      /* Fades the contact glow in from the top, so it has no hard edge on white */
+      #contact { isolation: isolate; }
+      .contact-glow { z-index: -1; }
+      #contact::before {
+        content: ''; position: absolute; inset: 0 0 auto; height: 220px; pointer-events: none;
+        background: linear-gradient(var(--bg), rgba(255, 255, 255, 0));
+      }
+    }
+    /* On small screens the glow sits behind gray text, so it is a little softer there */
+    @media (prefers-color-scheme: light) and (max-width: 960px) {
+      :root { --glow-hero: rgba(128, 0, 255, 0.25); --glow-contact: rgba(128, 0, 255, 0.25); }
+    }
   </style>
 
   <!-- Structured data: helps search engines understand the business and tie it to your profiles. -->
@@ -644,6 +705,7 @@
    (use Ctrl+F / Cmd+F to jump to the >>> EDIT markers):
 
      >>> EDIT COLORS & FONTS .... top of the <style> block, in ":root"
+     >>> EDIT LIGHT COLORS ...... end of the <style> block (light mode)
      >>> EDIT HERO TEXT ......... the "#hero" section below
      >>> EDIT PROOF LINE ........ the avatars and "180k+ subscribers"
      >>> EDIT SLIDER ............ the "tl-wrap" block (before/after timeline)
@@ -681,6 +743,10 @@
                                        Never use --accent for small text.)
      Corners ..... var(--radius-sm) fields, var(--radius-md) tinted cards,
                    var(--radius-lg) large panels, 9999px pills
+
+   LIGHT MODE: the page follows the visitor's device setting. Dark colors are in
+   :root, light colors in the LIGHT MODE block at the end of <style>. If you
+   change a color in one, check the page in both.
 
    IF YOU CHANGE COLOURS, CHECK CONTRAST: paste the two colours into
    webaim.org/resources/contrastchecker and aim for 4.5:1 or higher for
