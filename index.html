@@ -54,6 +54,19 @@
       --avatar-sm: 28px;        /* avatar in the compact roster pills */
       --lift: -2px;             /* one card hover lift everywhere */
       --maxw: 1180px;
+      /* Hero timeline slider. Violet side = Amrhein Video cut, grays = rough cut.
+         --tl-label is lighter than --accent-text: it sits on the #111 slab, where
+         --accent-text is only 4.41:1 (this is 5.4:1). */
+      --tl-label: #A866FF;
+      --tl-av-host: #8000FF;  --tl-av-host-edge: #4D0099;
+      --tl-av-broll: #4A1D8F; --tl-av-broll-edge: #2A0F52;
+      --tl-av-voice: #5A2BB8; --tl-av-voice-edge: #33186B;
+      --tl-av-music: #2E1460; --tl-av-music-edge: #190A36;
+      --tl-av-text: #FFFFFF;  --tl-av-broll-text: #FFFFFF; --tl-av-music-text: #E6D9FF;
+      --tl-rough-host: #3B3B3B; --tl-rough-broll: #2B2B2B; --tl-rough-voice: #343434; --tl-rough-music: #262626;
+      --tl-rough-edge: #161616; --tl-rough-text: #D0D0D0;
+      --tl-slab: #111111; --tl-slab-edge: #1E0B3D; --tl-slab-border: rgba(128, 0, 255, 0.35);
+      --tl-floor: rgba(128, 0, 255, 0.35);
     }
 
     /* ===== RESET ===== */
@@ -465,30 +478,97 @@
     .video-facade:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
     .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
 
-    /* Hero showreel framing */
-    .hero-reel {
+    /* ===== HERO TIMELINE SLIDER (before/after edit) =====
+       Two stacked timelines; the "Amrhein Video cut" layer is revealed by the
+       handle. Colors are the --tl-* tokens in :root (dark) and the light block. */
+    .tl-wrap { width: 100%; max-width: 880px; margin: 0 auto; }
+    .tl-intro { text-align: center; margin-bottom: 0.5rem; }
+    .tl-title { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1.2; }
+    .tl-title em { color: var(--tl-label); }
+    .tl-sub { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.5rem; }
+    .tl-sub-phone { display: none; }
+
+    /* The 3D scene: the slab tilts back like a timeline lying on a desk */
+    .tl-scene { perspective: 1400px; perspective-origin: 50% 0%; padding: 8px 0 40px; }
+    .tl {
       position: relative;
-      width: 100%;
-      max-width: 1000px;
-      margin: 0 auto;
+      /* Set by the script: spins in from the top, then sways side to side */
+      transform: rotateX(var(--rx, 28deg)) rotateY(var(--ry, 0deg));
+      transform-origin: 50% 50%;
+      opacity: var(--op, 1);
+      text-align: left;
+      will-change: transform;
+      background: var(--tl-slab);
+      border: 1px solid var(--tl-slab-border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px 28px;
+      /* slab thickness (front edge) + soft glow on the floor */
+      box-shadow: 0 10px 0 var(--tl-slab-edge), 0 40px 60px -10px var(--tl-floor);
     }
-    .hero-reel .video {
-      border-color: rgba(128, 0, 255, 0.3);
-      box-shadow: 0 0 0 1px rgba(128, 0, 255, 0.12), 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 70px rgba(128, 0, 255, 0.2);
+    .tl.spin-in { transition: transform 0.9s cubic-bezier(0.16,1,0.3,1), opacity 0.6s ease; }
+
+    .tl-head { display: flex; justify-content: space-between; margin: 0 0 8px 72px; font-family: var(--font-display); font-size: 15px; font-weight: 600; }
+    .tl-head .rough { color: var(--text-muted); }
+    .tl-head .av { color: var(--tl-label); }
+
+    .tl-body { display: grid; grid-template-columns: 72px 1fr; }
+    .tl-names { display: grid; grid-template-rows: 26px repeat(3, 34px); row-gap: 10px; }
+    .tl-names div { font-size: 13px; color: var(--text-dim); align-self: center; }
+
+    .tl-stage { position: relative; height: calc(26px + 3 * 34px + 3 * 10px); touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+    .tl-layer { position: absolute; inset: 0 0 -8px; display: grid; grid-template-rows: 26px repeat(3, 34px); row-gap: 10px; align-content: start; }
+    .tl-layer.rough { clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+    .tl-layer.av    { clip-path: inset(0 0 0 var(--p)); }
+    .tl-marks, .tl-lane { position: relative; }
+    .tl-mark { position: absolute; bottom: 6px; transform: translateX(-50%); font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .tl-layer.rough .tl-mark { color: var(--text-dim); font-weight: 500; }
+    .tl-layer.av .tl-mark { color: var(--tl-label); }
+
+    /* Blocks with a visible bottom edge, so they read as raised */
+    .clip {
+      position: absolute; top: 0; height: 34px; border-radius: 7px;
+      font-size: 12px; font-weight: 600; line-height: 34px; padding: 0 10px; overflow: hidden; white-space: nowrap;
+      box-shadow: 0 5px 0 var(--edge);
     }
-    .hero-reel-tag {
-      position: absolute;
-      top: -0.85rem; left: 1.25rem;
-      z-index: 3;
-      font-family: var(--font-display);
-      font-size: 0.68rem;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: #fff;
-      background: var(--accent);
-      padding: 0.35rem 0.85rem;
-      border-radius: 9999px;
+    .tl-layer.rough .clip { color: var(--tl-rough-text); --edge: var(--tl-rough-edge); }
+    .tl-layer.rough .host { background: var(--tl-rough-host); }
+    .tl-layer.rough .broll { background: var(--tl-rough-broll); }
+    .tl-layer.rough .voice { background: var(--tl-rough-voice); }
+    .tl-layer.rough .music { background: var(--tl-rough-music); }
+    .tl-layer.av .host  { background: var(--tl-av-host);  color: var(--tl-av-text); --edge: var(--tl-av-host-edge); }
+    .tl-layer.av .broll { background: var(--tl-av-broll); color: var(--tl-av-broll-text); --edge: var(--tl-av-broll-edge); }
+    .tl-layer.av .voice { background: var(--tl-av-voice); --edge: var(--tl-av-voice-edge); }
+    .tl-layer.av .music { background: var(--tl-av-music); color: var(--tl-av-music-text); --edge: var(--tl-av-music-edge); }
+    /* Crossfade: the two music blocks overlap, the second sits a little higher */
+    .tl-layer.av .music.fade-in { top: -4px; }
+    .tl-layer.av .music.fade-out { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+
+    .tl-handle { position: absolute; top: 20px; bottom: -14px; left: var(--p); width: 2px; margin-left: -1px; background: var(--text); outline: none; }
+    .tl-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(calc(-50% + var(--shift, 0px)), -50%);
+      width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff;
+      display: grid; place-items: center;
+      box-shadow: 0 4px 0 #4D0099, 0 8px 20px rgba(128, 0, 255, 0.45);
+      transition: transform 0.15s;
+    }
+    .tl-knob::before { content: ''; position: absolute; inset: -4px; } /* 48px touch target */
+    .tl-knob svg { width: 22px; height: 22px; }
+    .tl-stage:hover .tl-knob { transform: translate(calc(-50% + var(--shift, 0px)), -50%) scale(1.08); }
+    .tl-handle:focus-visible .tl-knob { outline: 2px solid var(--text); outline-offset: 3px; }
+    .tl.animating .tl-layer, .tl.animating .tl-handle { transition: clip-path 0.75s ease-in-out, left 0.75s ease-in-out; }
+
+    @media (max-width: 640px) {
+      .tl-title { font-size: 1.375rem; }
+      .tl-sub { font-size: 0.875rem; }
+      .tl-sub-desk { display: none; }
+      .tl-sub-phone { display: inline; }
+      .tl-scene { perspective: 900px; padding-bottom: 28px; }
+      .tl { padding: 14px 12px 20px; border-radius: var(--radius-md); }
+      .tl-head { margin-left: 48px; font-size: 13px; }
+      .tl-body { grid-template-columns: 48px 1fr; }
+      .tl-names div { font-size: 12px; }
+      .tl-mark { font-size: 12px; }
+      .clip { font-size: 11px; padding: 0 7px; }
     }
 
     /* ===== RECOMMENDED BY (creator recommendation cards) ===== */
@@ -952,6 +1032,7 @@
       .reveal, .stagger > * { opacity: 1 !important; transform: none !important; transition: none !important; }
       .video-facade img, .video-facade:hover img { transition: none; transform: none; }
       .work-card, .process-card, .roster-card, .faq-item, .rec-card { transition: none; }
+      .tl, .tl-layer, .tl-handle, .tl-knob { transition: none !important; }
     }
 
     /* ===== RESPONSIVE ===== */
@@ -971,16 +1052,16 @@
     @media (max-width: 600px) {
       section { padding: 4.5rem 0; }
       #hero { min-height: auto; align-items: flex-start; padding-top: 7rem; padding-bottom: 3.5rem; }
-      /* On phones, lift the showreel above the stats so the video is visible
-         without scrolling. display:contents promotes the hero-text children
-         into the hero-grid flex row so they can be reordered around the reel. */
+      /* On phones, lift the timeline slider above the stats so it is seen
+         sooner. display:contents promotes the hero-text children into the
+         hero-grid flex row so they can be reordered around the slider. */
       .hero-text { display: contents; }
       .hero-grid { gap: 0; text-align: center; }
       .hero-badge { order: 1; }
       .hero-headline { order: 2; width: 100%; }
       .hero-sub { order: 3; width: 100%; }
       .hero-cta { order: 4; width: 100%; }
-      .hero-reel { order: 5; width: 100%; margin-bottom: 2.75rem; }
+      .tl-wrap { order: 5; width: 100%; margin-bottom: 2.75rem; }
       .hero-stats { order: 6; width: 100%; }
       .hero-headline { font-size: clamp(1.9rem, 8.5vw, 2.6rem); }
       .hero-headline .nowrap { white-space: normal; }
@@ -1019,6 +1100,16 @@
         --accent-text: #8000FF;
         --border: rgba(0, 0, 0, 0.10);
         --border-strong: rgba(0, 0, 0, 0.16);
+        /* Hero timeline slider on white */
+        --tl-label: #8000FF;
+        --tl-av-broll: #B58AF5; --tl-av-broll-edge: #8A5CD6;
+        --tl-av-voice: #C9A8FF; --tl-av-voice-edge: #9F7AE0;
+        --tl-av-music: #E7DAFF; --tl-av-music-edge: #C3ADF0;
+        --tl-av-broll-text: #2A0060; --tl-av-music-text: #3D0080;
+        --tl-rough-host: #C7C7CD; --tl-rough-broll: #DCDCE0; --tl-rough-voice: #D3D3D8; --tl-rough-music: #E6E6EA;
+        --tl-rough-edge: #A9A9B1; --tl-rough-text: #1E1E22;
+        --tl-slab: #FFFFFF; --tl-slab-edge: #DCCBFA; --tl-slab-border: rgba(128, 0, 255, 0.25);
+        --tl-floor: rgba(60, 0, 140, 0.18);
       }
       /* Frosted nav glass: dark -> light */
       .nav-inner { background: rgba(255, 255, 255, 0.72); }
@@ -1089,7 +1180,7 @@
      >>> EDIT COLORS & FONTS .... top of the <style> block, in ":root"
      >>> EDIT HERO TEXT ......... the "#hero" section below
      >>> EDIT HERO STATS ........ the "hero-stats" block (the 3 numbers)
-     >>> EDIT SHOWREEL .......... the "hero-reel" block (change the video ID)
+     >>> EDIT SLIDER ............ the "tl-wrap" block (before/after timeline)
      >>> EDIT RECOMMENDATIONS ... the "recs" block (star cards under the hero)
      >>> EDIT WORK VIDEOS ....... the "#work" section
      >>> EDIT PROCESS ........... the "#process" section
@@ -1210,21 +1301,42 @@
           </div>
         </div>
 
-        <!-- >>> EDIT SHOWREEL: to use a different video, replace BOTH copies of the ID
-             "uvXl0AHXJkc" in the iframe src below with your YouTube video ID
-             (the part after "v=" in the video's URL). It autoplays muted. -->
-        <div class="hero-reel reveal">
-          <!-- av:showreel:start (managed by Amrhein Video HQ. Edits between these markers are replaced when HQ publishes) -->
-          <span class="hero-reel-tag">Showreel</span>
-          <div class="video" data-video="uvXl0AHXJkc">
-            <button class="video-facade" type="button" aria-label="Play video: Amrhein Video showreel">
-              <img src="https://i.ytimg.com/vi/uvXl0AHXJkc/maxresdefault.jpg"
-                   onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/uvXl0AHXJkc/hqdefault.jpg';"
-                   alt="Amrhein Video showreel" fetchpriority="high" width="1280" height="720">
-              <span class="facade-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span>
-            </button>
+        <!-- >>> EDIT SLIDER: the before/after timeline. Each "clip" is one block;
+             "left" is where it starts and "width" how long it is (both in % of
+             the timeline). The "tl-mark" labels sit above the edit they name.
+             Keep the rough and Amrhein Video layers the same total length. -->
+        <div class="tl-wrap">
+          <div class="tl-intro">
+            <h2 class="tl-title">Same footage. <em>A better story.</em></h2>
+            <p class="tl-sub"><span class="tl-sub-desk">Drag</span><span class="tl-sub-phone">Tap</span> to see what the human touch does.</p>
           </div>
-          <!-- av:showreel:end -->
+          <div class="tl-scene">
+            <div class="tl" style="--p: 50%">
+              <div class="tl-head"><span class="rough">Rough cut</span><span class="av">Amrhein Video cut</span></div>
+              <div class="tl-body">
+                <div class="tl-names" aria-hidden="true"><span></span><div>Video</div><div>Voice</div><div>Music</div></div>
+                <div class="tl-stage">
+                  <div class="tl-layer rough" aria-hidden="true">
+                    <div class="tl-marks"><span class="tl-mark" style="left:30%">Hard cut</span><span class="tl-mark" style="left:72%">Same music</span></div>
+                    <div class="tl-lane"><div class="clip broll" style="left:0;width:calc(30% - 3px)">B-roll</div><div class="clip host" style="left:30%;width:70%">Host</div></div>
+                    <div class="tl-lane"><div class="clip voice" style="left:0;width:calc(30% - 3px)"></div><div class="clip voice" style="left:30%;width:70%"></div></div>
+                    <div class="tl-lane"><div class="clip music" style="left:0;width:100%">Upbeat track</div></div>
+                  </div>
+                  <div class="tl-layer av" aria-hidden="true">
+                    <div class="tl-marks"><span class="tl-mark" style="left:30%">J cut</span><span class="tl-mark" style="left:72%">Music change</span></div>
+                    <div class="tl-lane"><div class="clip broll" style="left:0;width:calc(34% - 3px)">B-roll</div><div class="clip host" style="left:34%;width:66%">Host</div></div>
+                    <div class="tl-lane"><div class="clip voice" style="left:0;width:calc(26% - 3px)"></div><div class="clip voice" style="left:26%;width:74%"></div></div>
+                    <div class="tl-lane"><div class="clip music fade-out" style="left:0;width:76%">Upbeat track</div><div class="clip music fade-in" style="left:68%;width:32%">Sad theme</div></div>
+                  </div>
+                  <div class="tl-handle" role="slider" tabindex="0"
+                       aria-label="Compare the rough cut with the Amrhein Video cut"
+                       aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% Amrhein Video cut">
+                    <span class="tl-knob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1767,6 +1879,158 @@
           holder.appendChild(iframe);
         });
       });
+
+      /* ---- Hero timeline slider (before/after) ---- */
+      var tlWrap = document.querySelector('.tl-wrap');
+      if (tlWrap) {
+        var tl = tlWrap.querySelector('.tl');
+        var stage = tl.querySelector('.tl-stage');
+        var handle = tl.querySelector('.tl-handle');
+        var phoneMq = window.matchMedia('(max-width: 640px)');
+        var START = 50;
+        var p = START;          // % of the width showing the rough cut (left of the handle)
+        var sweepTimers = [];
+        var swept = false;
+
+        var setP = function (value, animate) {
+          p = Math.max(0, Math.min(100, value));
+          tl.classList.toggle('animating', !!animate && !prefersReducedMotion);
+          tl.style.setProperty('--p', p + '%');
+          // Keep the knob inside the tracks at the far ends (the line still reaches the edge).
+          var w = stage.offsetWidth, x = (p / 100) * w;
+          handle.style.setProperty('--shift', Math.max(20 - x, Math.min(0, w - 20 - x)) + 'px');
+          var av = Math.round(100 - p);
+          handle.setAttribute('aria-valuenow', Math.round(p));
+          handle.setAttribute('aria-valuetext', av + '% Amrhein Video cut');
+        };
+        var stopSweep = function () {
+          sweepTimers.forEach(clearTimeout);
+          sweepTimers = [];
+          swept = true;
+        };
+        var sweep = function () {
+          if (swept || prefersReducedMotion) return;
+          swept = true;
+          tl.classList.add('animating');
+          [[85, 0], [15, 800], [START, 1600]].forEach(function (step) {
+            sweepTimers.push(setTimeout(function () { tl.style.setProperty('--p', step[0] + '%'); p = step[0]; }, step[1]));
+          });
+          sweepTimers.push(setTimeout(function () { setP(START, false); }, 2400));
+        };
+
+        // The surface is tilted, so map the pointer onto it with the browser's own
+        // 3D math: the handle's on-screen position at 0% and 100% brackets the drag.
+        var screenX = function (percent) {
+          var prev = tl.style.getPropertyValue('--p');
+          tl.style.setProperty('--p', percent + '%');
+          var r = handle.getBoundingClientRect();
+          tl.style.setProperty('--p', prev);
+          return r.left + r.width / 2;
+        };
+        var x0 = 0, x100 = 1, startX = 0, startY = 0, pending = null, dragging = false;
+        var fromPointer = function (e, animate) { setP(((e.clientX - x0) / (x100 - x0)) * 100, animate); };
+        var measure = function () {
+          tl.classList.remove('animating');
+          x0 = screenX(0); x100 = screenX(100);
+        };
+        stage.addEventListener('pointerdown', function (e) {
+          stopSweep();
+          measure();
+          if (e.pointerType === 'touch') {
+            // Touch: wait to see which way the thumb moves. Vertical = page scroll
+            // (touch-action: pan-y lets the browser have it); horizontal = drag.
+            pending = e.pointerId; startX = e.clientX; startY = e.clientY;
+            return;
+          }
+          dragging = true;
+          stage.setPointerCapture(e.pointerId);
+          fromPointer(e, false);
+          handle.focus({ preventScroll: true });
+        });
+        stage.addEventListener('pointermove', function (e) {
+          if (pending === e.pointerId) {
+            var dx = Math.abs(e.clientX - startX), dy = Math.abs(e.clientY - startY);
+            if (dx < 8 && dy < 8) return;
+            pending = null;
+            if (dx > dy) { dragging = true; stage.setPointerCapture(e.pointerId); }
+          }
+          if (dragging && stage.hasPointerCapture(e.pointerId)) fromPointer(e, false);
+        });
+        stage.addEventListener('pointerup', function (e) {
+          if (pending === e.pointerId) fromPointer(e, true); // a tap jumps the handle there
+          pending = null; dragging = false;
+        });
+        stage.addEventListener('pointercancel', function () { pending = null; dragging = false; });
+        handle.addEventListener('keydown', function (e) {
+          var steps = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -20, PageUp: 20 };
+          var step = steps[e.key];
+          // The value is the handle position: right arrow moves it right.
+          if (step) { e.preventDefault(); stopSweep(); setP(p + step, true); }
+          if (e.key === 'Home') { e.preventDefault(); stopSweep(); setP(0, true); }
+          if (e.key === 'End') { e.preventDefault(); stopSweep(); setP(100, true); }
+        });
+        setP(START, false);
+        window.addEventListener('resize', function () { setP(p, false); });
+
+        // Tilt. Spins in from the top (rotateX -65deg to the resting tilt), then a
+        // gentle side to side sway (rotateY) as scrolling continues. Once settled it
+        // stays settled. If the slider is already on screen at load, the spin plays
+        // by itself. The hint sweep starts only after the spin has finished.
+        // Reduced motion: no spin, sway or sweep; it rests at its tilt.
+        if (!prefersReducedMotion) {
+          var settled = false, spinning = false;
+          var ease = function (t) { return 1 - Math.pow(1 - t, 3); };
+          var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
+          var rest = function () { return phoneMq.matches ? 20 : 28; };
+          var afterSettle = function () { settled = true; setTimeout(sweep, 300); };
+          var tilt = function () {
+            if (spinning) return;
+            var vh = window.innerHeight;
+            var top = tl.getBoundingClientRect().top;
+            var sway = phoneMq.matches ? 6 : 9;
+            var t = settled ? 1 : clamp((vh - top) / (vh * 0.6));   // 0 entering at the bottom, 1 settled
+            var u = clamp((vh * 0.4 - top) / (vh * 0.8));           // 0 settled, 1 scrolled well past
+            tl.style.setProperty('--rx', (-65 + (rest() + 65) * ease(t)).toFixed(2) + 'deg');
+            tl.style.setProperty('--op', ease(clamp(t * 1.6)).toFixed(3));
+            tl.style.setProperty('--ry', (sway * Math.sin(u * Math.PI * 2)).toFixed(2) + 'deg');
+            if (!settled && t >= 1) afterSettle();
+          };
+          var queued = false;
+          var onScroll = function () {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(function () { queued = false; tilt(); });
+          };
+
+          var box = tl.getBoundingClientRect();
+          if (box.bottom <= 0) {
+            // Page reopened already scrolled past the hero: just rest, no spin or sweep.
+            settled = true; swept = true;
+            window.addEventListener('scroll', onScroll, { passive: true });
+            tilt();
+          } else if (box.top < window.innerHeight * 0.85) {
+            // Already visible: play the spin-in once, then hand over to scroll sway.
+            tl.style.setProperty('--rx', '-65deg');
+            tl.style.setProperty('--op', '0');
+            void tl.offsetWidth;
+            spinning = true;
+            tl.classList.add('spin-in');
+            tl.style.setProperty('--rx', rest() + 'deg');
+            tl.style.setProperty('--op', '1');
+            setTimeout(function () {
+              tl.classList.remove('spin-in');
+              spinning = false;
+              afterSettle();
+              tilt();
+              window.addEventListener('scroll', onScroll, { passive: true });
+            }, 950);
+          } else {
+            window.addEventListener('scroll', onScroll, { passive: true });
+            tilt();
+          }
+          window.addEventListener('resize', onScroll);
+        }
+      }
 
       /* ---- Scroll reveal ---- */
       if (!prefersReducedMotion && 'IntersectionObserver' in window) {
