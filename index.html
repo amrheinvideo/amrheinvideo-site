@@ -118,6 +118,8 @@
     button { font-family: var(--font); border: none; background: none; color: inherit; }
     ::selection { background: var(--accent); color: #fff; }
     [hidden] { display: none !important; }
+    /* Keeps the item a keyboard user is on from hiding behind the nav bar */
+    a, button, input, textarea { scroll-margin-top: 120px; }
     :focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 3px; }
 
     /* ===== LAYOUT AND SHARED PIECES ===== */
@@ -488,7 +490,11 @@
       .fade-ready section:not(#hero) .reveal:not(.visible) { opacity: 0; transform: translateY(24px); }
     }
     @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
-    @media print { .reveal { opacity: 1 !important; transform: none !important; } }
+    @media print {
+      .reveal { opacity: 1 !important; transform: none !important; }
+      #nav { position: static; }  /* otherwise it repeats on every page, over the text */
+      .work-stat-num, .process-num { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -524,6 +530,7 @@
         display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer;
         border: 1px solid var(--border-strong); border-radius: 12px;
       }
+      html:not(.motion) .nav-toggle { display: none; }  /* no JavaScript: the button can't open the menu */
       .nav-toggle svg { width: 20px; height: 20px; }
       .nav-toggle line { transform-box: view-box; transform-origin: center; transition: transform 0.2s, opacity 0.2s; }
       .menu-open .nav-toggle line:nth-child(1) { transform: rotate(45deg) translateY(5px); }
@@ -1312,6 +1319,7 @@
           iframe.setAttribute('allowfullscreen', '');
           holder.innerHTML = '';
           holder.appendChild(iframe);
+          iframe.focus();  // keyboard users land in the player
         });
       });
 
